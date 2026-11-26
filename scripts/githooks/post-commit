@@ -1,0 +1,7 @@
+#!/bin/sh
+# Rebuild log/dashboard.html after every commit so the open browser tab stays current.
+# Install: ln -sf ../../scripts/githooks/post-commit .git/hooks/post-commit
+# Never blocks or fails the commit.
+root="$(git rev-parse --show-toplevel)" || exit 0
+( python3 -I "$root/scripts/dashboard.py" >/dev/null 2>&1 & )
+exit 0

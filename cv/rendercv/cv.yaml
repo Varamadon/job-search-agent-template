@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rendercv/rendercv/refs/tags/v2.8/schema.json
+# EXAMPLE CV for a made-up person. /setup (or "make cv/rendercv/cv.yaml from my profile") replaces it with yours,
+# built only from facts in profile/cv.md. Format: RenderCV 2.8 (https://docs.rendercv.com).
+cv:
+  name: Alex Example
+  location: Berlin, Germany
+  email: alex@example.com
+  sections:
+    Profile:
+    - Backend engineer with 7 years of experience building distributed systems and developer platforms.
+    Experience:
+    - company: Example Cloud GmbH
+      position: Senior Software Engineer
+      date: Mar 2023 - Present
+      summary: '**Internal developer platform**
+
+        Python, Go, Kubernetes, PostgreSQL, Kafka'
+      highlights:
+      - Designed and built a job-scheduling service used by 40 teams, cutting average CI queue time by 35%.
+      - Led the migration of 120 services to a shared deployment pipeline with three other engineers.
+    - company: Sample Shop AG
+      position: Software Engineer
+      date: Jan 2019 - Feb 2023
+      summary: '**Checkout and payments backend**
+
+        Java, Spring Boot, Redis, RabbitMQ'
+      highlights:
+      - Built the payment-retry service that recovered about 2% of failed card payments.
+      - Mentored two junior engineers through their first year.
+    Education:
+    - institution: Example University
+      area: Computer Science
+      degree: BSc
+      date: 2014 - 2018
+  social_networks:
+  - network: GitHub
+    username: alex-example
+locale:
+  language: english
+settings:
+  current_date: '2026-01-01'
+  pdf_title: Alex Example - CV

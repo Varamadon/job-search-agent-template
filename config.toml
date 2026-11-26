@@ -1,0 +1,52 @@
+# Job Search Agent: your settings.
+# /setup fills this in with you; edit it by hand any time. The agent and the scripts in scripts/ read it.
+# Who you are and what you want lives in profile/; this file holds only numbers, dates and switches.
+
+[setup]
+done = false            # /setup sets this to true once the minimum profile is in place
+
+[candidate]
+home = ""               # where you live and work from, e.g. "Berlin, Germany". The watchlist `route` column is relative to this.
+timezone = ""           # IANA name, e.g. "Europe/Berlin". Interview times in applications/interviews.md use it.
+coding_language = ""    # language for coding interviews and practice, e.g. "Python"
+needs_work_permit = ""  # "yes" / "no" / "depends" (e.g. free to work in the EU, needs a visa elsewhere)
+
+[git]
+# Commits are authored as you. A GitHub noreply address (Settings → Emails) keeps your real email out of history.
+author_name = ""
+author_email = ""
+
+[search]
+offer_target = ""       # YYYY-MM-DD you want a signed offer by. Empty = no deadline.
+top_tier_start = ""     # YYYY-MM-DD latest date to start applying to tier-A companies. Empty = no date.
+max_new_jobs_per_run = 15
+max_posting_age_days = 30
+
+[targets]               # live processes per stage you aim to keep (strategy/playbook.md §2)
+screen = 5
+technical = 3
+final = 2
+
+[practice]
+start = ""              # YYYY-MM-DD the practice plan started; the dashboard counts sessions from here
+coding_per_week = 10    # coding problems per week
+system_design_per_week = 2
+behavioural_per_week = 1
+
+[watchlist]
+cap = 70                # max untouched companies (status `watch`); discovery refines instead of only growing
+# priority = want·w + fit·w + loc·w + stab·w, each sub-score 1–5 (strategy/playbook.md §3a)
+weights = { want = 3, fit = 2, loc = 2, stab = 1 }
+# `loc` sub-score derived from the `route` column when left empty
+route_scores = { local = 5, listed = 5, eor = 4, unknown = 3, relocation = 2 }
+# "Apply next": how many companies per tier to work on at a time
+apply_next = { B = 3, A = 2 }
+
+[ats_scan]
+# Regexes (case-insensitive) on job titles for scripts/ats_scan.py. /setup rewrites them from your target roles.
+include = 'backend|back-end|platform|infrastructure|infra\b|software engineer|software developer|developer (tools|productivity|experience)|engineering manager|team lead|tech lead'
+exclude = 'intern\b|internship|junior|graduate|sales|marketing|recruit|designer|account (executive|manager)|customer success|legal|finance'
+
+[dashboard]
+title = "Job search"
+port = 8765             # for `python3 -I scripts/dashboard.py --serve`

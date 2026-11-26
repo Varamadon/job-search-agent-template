@@ -1,0 +1,6 @@
+#!/bin/sh
+# Rebuild log/dashboard.html after every `git pull` that brought in changes (made on another machine or in a
+# cloud session), so the open browser tab stays current. Install: scripts/setup-machine.sh. Never fails the pull.
+root="$(git rev-parse --show-toplevel)" || exit 0
+( python3 -I "$root/scripts/dashboard.py" >/dev/null 2>&1 & )
+exit 0

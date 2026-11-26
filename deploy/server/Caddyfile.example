@@ -1,0 +1,17 @@
+# Add to /etc/caddy/Caddyfile, then: systemctl reload caddy
+# 1. DNS: an A (and AAAA) record for a subdomain of your existing domain pointing at this server.
+#    It doesn't touch the other project's site. Caddy gets the HTTPS certificate by itself.
+# 2. Password hash:  caddy hash-password   (paste the output below)
+# On Caddy older than 2.8 the directive is spelled `basicauth`.
+jobs.YOUR-DOMAIN.example {
+	basic_auth {
+		me PASTE_HASH_FROM_caddy_hash-password
+	}
+	root * /var/www/job-dashboard
+	file_server
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+}

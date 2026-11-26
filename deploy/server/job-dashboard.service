@@ -1,0 +1,15 @@
+[Unit]
+Description=Pull job-search-agent and rebuild the dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=jobdash
+Group=jobdash
+ExecStart=/bin/sh /opt/job-search-agent/deploy/server/refresh.sh
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/job-search-agent /var/www/job-dashboard
+ProtectHome=read-only
+PrivateTmp=true

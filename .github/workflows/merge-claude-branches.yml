@@ -1,0 +1,54 @@
+# Cloud sessions (claude.ai/code) may only push to their own claude/... or ccr-... branch.
+# This merges every such push into main, so other PCs and the dashboard server see it.
+# On a merge conflict it fails (GitHub emails you) instead of guessing: merge that branch by hand.
+# After a successful merge the branch is deleted, but only if nothing new was pushed to it meanwhile.
+# A later push from the same session simply recreates it and is merged the same way.
+name: Merge cloud branches into main
+
+on:
+  push:
+    branches: ['claude/**', 'ccr-*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: merge-into-main
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge branch into main
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git ls-remote --heads origin "$BRANCH")" ]; then
+            echo "$BRANCH no longer exists (already merged and deleted), nothing to do"; exit 0
+          fi
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main "$BRANCH"
+            merged="$(git rev-parse "origin/$BRANCH")"
+            git checkout --quiet -B main origin/main
+            if ! git merge --no-edit "origin/$BRANCH"; then
+              git merge --abort || true
+              echo "::error::Conflict merging $BRANCH into main. Fix on a PC: git pull && git pull origin $BRANCH, resolve, commit, push."
+              exit 1
+            fi
+            if git push origin main; then
+              # Delete the branch only if it still points at what we merged (lease), so a push that
+              # arrived meanwhile is kept and merged by its own run.
+              git push --force-with-lease="refs/heads/$BRANCH:$merged" origin ":refs/heads/$BRANCH" \
+                || echo "::notice::$BRANCH moved after merging; kept it, its own run will merge it"
+              exit 0
+            fi
+            echo "main moved while merging, retrying ($attempt/3)"; sleep 5
+          done
+          exit 1
