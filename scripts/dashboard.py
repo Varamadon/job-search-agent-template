@@ -34,7 +34,7 @@ OFFER_TARGET = config.date(config.get(CFG, "search.offer_target"))      # playbo
 A_TIER_START = config.date(config.get(CFG, "search.top_tier_start"))    # playbook §3a; None = no date
 PRACTICE_START = config.date(config.get(CFG, "practice.start"))         # None = from the first logged session
 SD_PER_WEEK = int(config.get(CFG, "practice.system_design_per_week") or 0)
-LC_PER_WEEK = int(config.get(CFG, "practice.coding_per_week") or 0)
+LC_PER_WEEK = config.coding_target(CFG, TODAY)
 TARGETS = {k: int(config.get(CFG, f"targets.{k}") or 0) for k in ("screen", "technical", "final")}  # playbook §2
 WEIGHTS = config.get(CFG, "watchlist.weights")
 APPLY_NEXT = config.get(CFG, "watchlist.apply_next")
@@ -531,6 +531,16 @@ def page_overview(site, tracker, watch, lc, sd, has_page, interviews=()):
     site.render("index", f"{TITLE} — Dashboard", body)
 
 
+def past_funnels():
+    """'## Past interview funnels' section of profile/interview-practice.md (earlier searches, for comparison), as HTML."""
+    p = ROOT / "profile" / "interview-practice.md"
+    if not p.exists():
+        return ""
+    m = re.search(r"^## Past interview funnels.*?\n(.*?)(?=^## |\Z)", p.read_text(encoding="utf-8"), re.S | re.M)
+    body = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S).strip() if m else ""
+    return f'<div class="md-body small" style="margin-top:8px"><b>Earlier searches</b> (profile/interview-practice.md):{md(body)}</div>' if body else ""
+
+
 def page_processes(site, tracker, has_page):
     live = [r for r in tracker if r.get("status") in LIVE]
     by_stage = {s: sum(1 for r in live if r.get("stage") == s) for s in STAGES}
@@ -577,7 +587,7 @@ def page_processes(site, tracker, has_page):
 {card("Conversion by stage", f'''<div class="tablewrap"><table><tr><th>channel</th>{hdr}</tr>{conv_rows}</table></div>
 <div class="muted small" style="margin-top:8px">Rate = passed ÷ decided (passed + rejected/closed at that stage); "waiting" = still live at that stage, not counted yet.
 Inbound-recruiter processes start at <i>screen</i>, so their first step has no rate. No reaction within 14 days of applying counts as a rejection (playbook §4).
-{" ".join(notes)}</div>''')}
+{" ".join(notes)}</div>{past_funnels()}''')}
 <div class="grid">
   {card("Queue", "<ul>" + ("".join(f"<li>{process_link(site, r, True, has_page)} — {esc(r['title'])} <span class='muted'>({esc(r['status'])}, score {esc(r.get('score') or '—')}, tier {esc(r.get('tier') or '—')})</span></li>" for r in queue) or '<li class="muted">empty</li>') + "</ul>")}
   {card("Closed", "<ul>" + ("".join(closed_li(r) for r in closed) or '<li class="muted">none</li>') + "</ul>")}

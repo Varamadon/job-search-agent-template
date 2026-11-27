@@ -30,6 +30,8 @@ final = 2
 [practice]
 start = ""              # YYYY-MM-DD the practice plan started; the dashboard counts sessions from here
 coding_per_week = 10    # coding problems per week
+coding_per_week_until = ""   # optional YYYY-MM-DD: after this date the pace drops to coding_per_week_after
+coding_per_week_after = 0    # e.g. a lighter maintenance pace after an intensive phase
 system_design_per_week = 2
 behavioural_per_week = 1
 
