@@ -166,3 +166,6 @@ Run these commands yourself. The guard hook doesn't let the agent add remotes.
 - **"setup: not finished" at every start**: run `/setup` to the end, or set `[setup] done = true` in `config.toml`.
 - **Dashboard doesn't update**: `sh scripts/setup-machine.sh` (re-links the git hooks), or use `--serve`.
 - **Something looks off**: `python3 -I scripts/doctor.py`.
+
+## License
+[MIT](LICENSE). Your own copy and everything you put in it are yours.
