@@ -47,9 +47,9 @@ else
 fi
 
 if [ "$cloud" -eq 1 ]; then
-  echo "git: cloud session on $branch (main pulled in). Push with \`git push -u origin $branch\`; a GitHub Action merges it into main."
+  echo "git: cloud session on $branch (main pulled in). Sync with \`sh scripts/sync.sh\` (merges main in, pushes, waits until it is on main). Other sessions may run in parallel."
 else
   ahead="$(git rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)"
-  [ "$ahead" -gt 0 ] 2>/dev/null && echo "git: $ahead local commit(s) not pushed yet: run \`git push\`"
+  [ "$ahead" -gt 0 ] 2>/dev/null && echo "git: $ahead local commit(s) not pushed yet: run \`sh scripts/sync.sh\`"
 fi
 exit 0

@@ -117,7 +117,7 @@ do not guess the missing parts.
 | `log/weekly/` | Weekly reviews from `/weekly-review` | agent |
 | `log/inbox.md` | Questions for the candidate and their answers; Profile backlog | both |
 | `log/decisions.md` | Lasting decisions with reasons | both |
-| `log/runs/` | One log file per day of agent work | agent |
+| `log/runs/` | One log file per day of agent work (append-only: parallel sessions merge it with `merge=union`) | agent |
 | `log/dashboard.html` + `log/dash/` | Generated dashboard (`scripts/dashboard.py`; not committed; hosting options in `docs/dashboard-hosting.md`) | agent |
 | `docs/` | Setup notes for humans (dashboard hosting, Google integration) | — |
 
@@ -214,18 +214,32 @@ used from more than one machine and from cloud sessions.
   private repo first (README → Getting started).
 - **Commit identity**: `config.toml` [git] `author_name` / `author_email` (the candidate's own account, never "Claude").
   The SessionStart hook sets it as repo-local config; if `git config user.email` shows anything else, set it before committing.
-- **Commit, then push, every time.** At the end of a task that changed files, commit with a short
-  message like `search: 6 new jobs, 2 shortlisted` or `apply: acme-corp backend`, then run `git push`
-  right away. If the push is rejected because origin moved, `git pull --rebase` and push again.
-  Never force-push, never push anywhere other than `origin`, never change the remote.
+- **Commit, then sync, every time.** At the end of a task that changed files, commit with a short
+  message like `search: 6 new jobs, 2 shortlisted` or `apply: acme-corp backend`, then run **`sh scripts/sync.sh`**
+  (Bash timeout 5 min) instead of a bare `git push`: it merges the latest `main` in, pushes, and in a cloud session waits
+  until the commit is on `main` (exit 0 = done; 1 = conflict, see below; 2 = pushed but not on main yet: run it again).
+  Never force-push, never push anywhere other than `origin`, never change the remote. Never rebase.
   With no `origin` (local-only use), just commit.
+- **Parallel sessions.** The candidate may work in several sessions at once (PCs, cloud sessions). Other sessions may be
+  changing the same files right now, so:
+  - Append-only logs (`log/runs/*.md`, `log/decisions.md`, `jobs/seen.tsv`) merge automatically (`.gitattributes`, `merge=union`:
+    both sides' lines are kept). Keep them append-only: add at the end, don't edit or reorder old lines.
+  - Before editing shared state (`applications/tracker.md`, `strategy/watchlist.md` — above all the Apply-next list —
+    `log/inbox.md`, `applications/interviews.md`), run `sh scripts/sync.sh --no-push` and re-read the part you'll change;
+    commit and sync soon after, so the window for a clash stays short.
+  - On a conflict `sync.sh` stops with the merge in progress and lists the files. Resolve each one yourself, keeping both
+    sessions' work: both sets of tracker rows/inbox items; for a decision both made (e.g. two refills of the Apply-next list)
+    keep the other session's and redo yours on top of it. Then `git add` the files, `git commit --no-edit`, `sh scripts/sync.sh`.
+    Tell the candidate what you merged. Only if you can't tell what's right: `git merge --abort`, ask the candidate.
+  - Run `/today`, `/weekly-review` and other whole-pipeline jobs in one session at a time.
 - Pushing to this private repo is the one exception to hard rule 1: it syncs the candidate's own
   files and publishes nothing. The guard hook allows only a plain `git push` to `origin`.
 - **Cloud sessions** (claude.ai/code) run on their own `claude/...` or `ccr-...` branch and may push only there.
-  The SessionStart hook pulls `main` into that branch; push with `git push -u origin <that-branch>`.
-  `.github/workflows/merge-claude-branches.yml` merges it into `main` and then deletes the branch (on a
-  conflict the Action fails and the candidate merges by hand). A later push from the same session recreates the
-  branch; that's expected. Never try to push to `main` from a cloud session.
+  The SessionStart hook pulls `main` into that branch; `sh scripts/sync.sh` pushes it (`git push -u origin <that-branch>`).
+  `.github/workflows/merge-claude-branches.yml` merges it into `main` and then deletes the branch. On a conflict the
+  Action fails (red run); `sync.sh` notices (exit 2), merges `main` in again and re-pushes, so the session resolves it, not
+  the candidate. A later push from the same session recreates the branch; that's expected. Never try to push to `main`
+  from a cloud session.
 - **Scheduled runs** (`/today`, `/daily-search`) are cloud scheduled tasks or cron on one machine. The agent may
   create/update cloud scheduled tasks when the candidate asks (the guard hook allows only the `*_trigger` scheduling
   tools). Template: `deploy/scheduled-daily-check.md`. An optional dashboard server only mirrors `main`

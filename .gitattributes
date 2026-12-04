@@ -1,0 +1,10 @@
+# Several sessions (PCs, cloud sessions) work in parallel and each pushes its own branch.
+# These files are append-only logs: when two sessions both added lines at the same spot, keep both
+# sides instead of failing the merge (git's built-in "union" driver). Used by local merges and by the
+# GitHub Action that merges cloud branches into main.
+# Do NOT add files whose lines get edited in place (tracker, watchlist, inbox, job files): union would
+# keep both the old and the new version of an edited line. Those conflicts are resolved by the agent
+# (scripts/sync.sh stops and lists them).
+log/runs/*.md merge=union
+log/decisions.md merge=union
+jobs/seen.tsv merge=union

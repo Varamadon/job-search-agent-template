@@ -119,9 +119,14 @@ claude.ai artifact, or your own server.
 Run scheduled jobs in one place only.
 
 ## Using it from several machines
-Every session starts with `git pull` (SessionStart hook) and ends with a commit and push. Cloud sessions can push only
-to their own `claude/…` or `ccr-…` branch. `.github/workflows/merge-claude-branches.yml` merges those branches into
-`main` automatically. If it fails on a conflict, GitHub emails you and you merge by hand. If the Action can't push,
+Every session starts with `git pull` (SessionStart hook) and ends with a commit and `sh scripts/sync.sh` (merges the latest
+`main` in, pushes, and waits until the work is on `main`). Cloud sessions can push only to their own `claude/…` or `ccr-…`
+branch. `.github/workflows/merge-claude-branches.yml` merges those branches into `main` automatically.
+
+You can run several sessions **in parallel**. The append-only logs (`log/runs/`, `log/decisions.md`, `jobs/seen.tsv`)
+merge without conflicts (`.gitattributes`, `merge=union`). A real conflict (two sessions editing the same tracker row)
+makes `sync.sh` stop; the agent resolves it, keeping both sessions' work. If the Action still fails, GitHub emails you;
+the next `sync.sh` from that session merges `main` in again, or you merge by hand. If the Action can't push,
 set *Settings → Actions → General → Workflow permissions* to **Read and write**. On each new machine: clone, then
 `sh scripts/setup-machine.sh`.
 
